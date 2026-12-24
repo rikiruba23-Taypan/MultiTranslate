@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1220">
+<title>MultiTranslate — Переводчик без API-ключей</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--panel2:#16243a;--line:#263750;--muted:#91a4bf;--text:#edf4ff;--accent:#65a7ff;--accent2:#3478e5;--good:#2fbd85;--warn:#e6b35a;--bad:#ef7777;--radius:18px;--shadow:0 18px 50px rgba(0,0,0,.22)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(900px 500px at 10% -10%,rgba(51,112,190,.18),transparent 60%),radial-gradient(800px 500px at 95% 0%,rgba(66,89,162,.13),transparent 55%),var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:26px 16px 46px}.app{width:min(920px,100%);margin:0 auto}.topbar{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-bottom:12px}.brand{display:flex;align-items:center;gap:12px}.brand-icon{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#2e78dc,#6958d5);font-size:23px;box-shadow:0 10px 28px rgba(48,111,213,.25)}h1{font-size:clamp(1.25rem,3vw,1.75rem);letter-spacing:-.03em;margin:0}.subtitle{font-size:.86rem;color:var(--muted);margin-top:4px}.header-actions{display:flex;align-items:center;gap:10px}.status-pill{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(17,28,46,.72);padding:9px 12px;border-radius:999px;color:var(--muted);font-size:.8rem}.dot{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px rgba(47,189,133,.12)}
+.main-col{display:grid;gap:15px}.panel{background:linear-gradient(180deg,rgba(20,33,53,.96),rgba(15,26,43,.98));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.panel-pad{padding:18px}.section-head,.output-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}.section-title{font-size:1rem;font-weight:750;letter-spacing:-.01em}.hint{color:var(--muted);font-size:.78rem}.input-wrap{position:relative}.input-wrap textarea{width:100%;min-height:165px;resize:vertical;border:1px solid #30445f;border-radius:14px;background:#0c1728;color:var(--text);padding:16px 15px 39px;font:inherit;font-size:1rem;line-height:1.6;outline:none;transition:border-color .2s,box-shadow .2s}.input-wrap textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(101,167,255,.12)}textarea::placeholder{color:#657b98}.input-meta{position:absolute;bottom:11px;left:14px;right:14px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;color:#7186a2;font-size:.75rem}.input-actions{display:flex;gap:7px;pointer-events:auto}.input-actions button{pointer-events:auto}.input-bottom{display:flex;justify-content:flex-start;align-items:center;gap:8px;flex-wrap:nowrap;margin-top:8px;min-width:0}.detect-label{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:transparent;border:0;border-radius:0;padding:0;color:#788da9;font-size:.68rem;line-height:1.25}.topbar .btn{padding:5px 8px;font-size:.72rem;line-height:1.2;border-radius:8px;min-height:28px}.output-head .section-title,.results-title{font-size:.70rem;font-weight:650;line-height:1.25;color:#8ea3bf;letter-spacing:0}.output-head .output-status,.output-head .hint{font-size:.68rem;line-height:1.2}.output-head .unified-actions{gap:6px}.output-head .unified-actions .icon-btn{padding:4px 6px;font-size:.72rem;line-height:1.1}.output-head .spinner{width:11px;height:11px;border-width:1.5px}.btn{border:1px solid #354963;background:#1a2a42;color:#d7e5f8;border-radius:10px;padding:10px 14px;font:inherit;font-size:.86rem;font-weight:650;cursor:pointer;transition:transform .15s,background .15s,border-color .15s}.btn:hover{background:#233955;border-color:#52749b}.btn:active{transform:translateY(1px)}.btn.primary{background:linear-gradient(135deg,#3478e5,#4568d7);border-color:#548df0;color:white;box-shadow:0 8px 20px rgba(52,120,229,.18)}.btn.primary:hover{filter:brightness(1.08)}.btn.ghost{background:transparent}.btn.danger{color:#ffaaaa}.btn.small{padding:7px 9px;font-size:.78rem}.btn:disabled{opacity:.45;cursor:not-allowed}.icon-btn{border:1px solid #30445e;background:#1b2d46;color:#aec3df;border-radius:8px;padding:6px 8px;cursor:pointer;font-size:.82rem}.icon-btn:hover{background:#294364;color:#fff}.output-status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.8rem}.spinner{width:14px;height:14px;border:2px solid #49617f;border-top-color:#82b7ff;border-radius:50%;animation:spin .8s linear infinite;display:none}.spinner.show{display:inline-block}@keyframes spin{to{transform:rotate(360deg)}}.progress{height:4px;background:#22334c;border-radius:99px;overflow:hidden;margin:0 0 13px;display:none}.progress.show{display:block}.progress>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#4e93eb,#8c82ff);transition:width .2s}.unified-content{display:grid;gap:0;border:1px solid #2a3e59;border-radius:14px;background:#0e1b2d;overflow:hidden}.unified-row{padding:12px 14px;border-bottom:1px solid #263a54}.unified-row:last-child{border-bottom:none}.unified-row-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.unified-lang{font-size:.79rem;font-weight:700;color:#a9c3e5}.unified-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:.91rem;color:#e8f0fb}.unified-text.pending{color:#7c91ad;font-style:italic}.unified-text.error{color:#ffaaaa}.unified-actions{display:flex;align-items:center;gap:8px}.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.result-card{border:1px solid #2a3e59;background:linear-gradient(180deg,#14243a,#101d30);border-radius:11px;padding:9px 10px;min-width:0}.result-top{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:5px}.result-lang{font-size:.82rem;font-weight:700;color:#dce9fa;display:flex;align-items:center;gap:6px}.result-tools{display:flex;gap:4px;flex-shrink:0}.result-tools .icon-btn{padding:4px 6px;font-size:.75rem;line-height:1.15}.result-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4;font-size:.86rem;color:#e8f0fb;min-height:0}.result-text.pending,.empty-state{color:#7c91ad}.result-error{color:#ffaaaa}.result-foot{display:none}.empty-state{text-align:center;padding:25px 14px;border:1px dashed #30445f;border-radius:13px;font-size:.88rem;line-height:1.5}.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#213550;border:1px solid #52749b;color:#f1f6ff;padding:11px 15px;border-radius:12px;box-shadow:var(--shadow);font-size:.85rem;transition:.22s;z-index:100;max-width:min(92vw,520px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+.copy-fallback{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(3,8,16,.78);backdrop-filter:blur(7px)}
+.copy-fallback.open{display:flex}.copy-fallback-card{width:min(560px,100%);background:#101c2e;border:1px solid #3a5272;border-radius:18px;padding:18px;box-shadow:0 28px 80px rgba(0,0,0,.5)}
+.copy-fallback-card h3{margin:0 0 8px;font-size:1.05rem}.copy-fallback-card p{margin:0 0 12px;color:#a8bad2;font-size:.84rem;line-height:1.5}
+.copy-fallback-card textarea{width:100%;min-height:150px;max-height:42vh;resize:vertical;background:#0b1728;color:#edf4ff;border:1px solid #405979;border-radius:11px;padding:12px;font:inherit;font-size:.9rem;line-height:1.5;user-select:text;-webkit-user-select:text}
+.copy-fallback-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+/* Settings are deliberately kept away from the translation workspace. */
+.settings-overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,8,16,.74);backdrop-filter:blur(8px)}.settings-overlay.open{display:flex}.settings-dialog{width:min(820px,100%);max-height:min(90vh,900px);display:flex;flex-direction:column;background:#101c2e;border:1px solid #344b68;border-radius:20px;box-shadow:0 30px 90px rgba(0,0,0,.5);overflow:hidden}.settings-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;border-bottom:1px solid var(--line);background:rgba(20,34,55,.96)}.settings-header h2{font-size:1.1rem;margin:0}.settings-body{padding:18px 20px;overflow:auto;display:grid;gap:15px}.settings-section{border:1px solid #2b405c;background:#132139;border-radius:14px;padding:15px;display:grid;gap:12px}.settings-section h3{margin:0;font-size:.94rem}.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.settings-grid .wide{grid-column:1/-1}.field-label{display:block;color:var(--muted);font-size:.78rem;margin-bottom:7px}.select,.text-input{width:100%;min-width:0;background:#0c1728;border:1px solid #30445f;border-radius:10px;color:var(--text);font:inherit;padding:10px 12px;outline:none}.select:focus,.text-input:focus{border-color:var(--accent)}.lang-grid{display:flex;flex-wrap:wrap;gap:8px}.lang-chip{border:1px solid #354963;background:#132139;color:#b6c7df;border-radius:999px;padding:8px 11px;font:inherit;font-size:.82rem;cursor:pointer;transition:.16s}.lang-chip:hover{border-color:#6ca9f4;color:#fff}.lang-chip.active{background:rgba(53,119,219,.22);border-color:#4d91ee;color:#eaf3ff;box-shadow:inset 0 0 0 1px rgba(101,167,255,.12)}.actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.provider-note{border:1px solid #344b68;background:rgba(18,36,59,.65);border-radius:12px;padding:11px 12px;color:#9eb2ce;font-size:.78rem;line-height:1.5}.provider-note strong{color:#dbeaff}.check-row{display:flex;align-items:flex-start;gap:9px;color:#b5c5da;font-size:.82rem;line-height:1.45}.check-row input{accent-color:#4f96f5;margin-top:2px}.setting-divider{height:1px;background:var(--line);margin:2px 0}.history-list{display:grid;gap:7px;max-height:270px;overflow:auto}.history-item{width:100%;text-align:left;background:#122139;border:1px solid #283d59;border-radius:11px;padding:10px;color:#d7e5f7;cursor:pointer}.history-item:hover{border-color:#629ce9;background:#172b47}.history-text{font-size:.82rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.history-meta{display:flex;justify-content:space-between;color:#8499b5;font-size:.69rem;margin-top:7px}.footnote{color:#8195b1;font-size:.74rem;line-height:1.5}.provider-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.config-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.config-grid .wide{grid-column:1/-1}.hidden{display:none!important}body.modal-open{overflow:hidden}
+@media(max-width:650px){body{padding:15px 10px 30px}.topbar{align-items:center}.status-pill{display:none}.panel-pad{padding:14px}.input-wrap textarea{min-height:145px}.results{grid-template-columns:1fr}.settings-overlay{padding:0}.settings-dialog{width:100%;height:100%;max-height:100vh;border-radius:0}.settings-header{padding:15px}.settings-body{padding:13px}.settings-grid,.provider-row,.config-grid{grid-template-columns:1fr}.settings-grid .wide,.config-grid .wide{grid-column:auto}.input-bottom{align-items:stretch}.input-bottom .btn.primary{width:100%}.source-row{flex:1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="header-actions"><button class="btn" id="openSettings" type="button">⚙ Настройки</button></div>
+  </header>
+
+  <main class="main-col">
+    <section class="panel panel-pad">
+      <div class="section-head"><div class="section-title">Введите текст</div><span class="hint" id="charCount">0 / 50 000</span></div>
+      <div class="input-wrap">
+        <textarea id="inputText" maxlength="50000" placeholder="Введите или вставьте текст для перевода…" spellcheck="true"></textarea>
+        <div class="input-meta"><span class="input-actions"><button class="icon-btn" id="speakSource" type="button" title="Прослушать исходный текст" aria-label="Прослушать исходный текст">🔊</button><button class="icon-btn" id="clearInput" type="button" title="Очистить поле" aria-label="Очистить текст">✕</button></span></div>
+      </div>
+      <div class="input-bottom"><span class="detect-label" id="detectedBadge">Язык: определяется автоматически</span></div>
+    </section>
+
+    <section class="panel panel-pad" id="unifiedPanel">
+      <div class="output-head"><div><div class="section-title">Объединённый перевод</div><div class="hint" id="resultSummary" style="display:none"></div></div><div class="unified-actions"><span class="spinner" id="spinner"></span><span class="output-status" id="statusText">Ожидание</span><button class="icon-btn" id="copyAll" type="button" title="Копировать объединённый результат" disabled>📋</button></div></div>
+      <div class="progress" id="progress"><span id="progressBar"></span></div>
+      <div class="unified-content" id="unifiedContent"><div class="empty-state">Переводы появятся здесь.</div></div>
+    </section>
+
+    <section class="panel panel-pad">
+      <div class="section-head"><div class="section-title results-title">Отдельные переводы</div></div>
+      <div class="results" id="results"><div class="empty-state" style="grid-column:1/-1">Переводы появятся здесь.</div></div>
+    </section>
+  </main>
+</div>
+
+<!-- Hidden settings window -->
+<div class="settings-overlay" id="settingsOverlay" aria-hidden="true">
+  <section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <header class="settings-header"><h2 id="settingsTitle">⚙ Настройки переводчика</h2><button class="icon-btn" id="closeSettings" type="button" aria-label="Закрыть настройки">✕</button></header>
+    <div class="settings-body">
+      <section class="settings-section">
+        <h3>Языки</h3>
+        <div class="settings-grid">
+          <div><label class="field-label" for="sourceLang">Исходный язык</label><select class="select" id="sourceLang"></select></div>
+          <div><label class="field-label" for="chunkMode">Обработка длинного текста</label><select class="select" id="chunkMode"><option value="auto">Автоматически (рекомендуется)</option><option value="compact">Крупные фрагменты</option></select></div>
+        </div>
+        <div><div class="field-label">Языки перевода <span id="targetCount">Выбрано: 2</span></div><div class="lang-grid" id="targetLanguages"></div></div>
+        <div class="actions"><button class="btn small" id="selectPopular" type="button">Популярные</button><button class="btn small ghost" id="selectAll" type="button">Выбрать все</button><button class="btn small ghost" id="clearTargets" type="button">Снять выбор</button></div>
+      </section>
+
+      <section class="settings-section">
+        <h3>Сервис перевода</h3>
+        <div><label class="field-label" for="provider">Переводчик</label><select class="select" id="provider"><option value="google">Google Translate · без ключа</option><option value="yandex">Яндекс Переводчик · без ключа (экспериментально)</option><option value="mymemory">MyMemory · без ключа</option></select></div>
+        <div class="provider-note" id="providerNote"><strong>Google Translate:</strong> работает без API-ключа через публичный веб-интерфейс. Если сервис временно недоступен, приложение автоматически попробует MyMemory.</div>
+        <label class="check-row"><input type="checkbox" id="fallbackToggle" checked><span>При ошибке выбранного сервиса автоматически попробовать MyMemory</span></label>
+      </section>
+
+      <section class="settings-section">
+        <h3>Поведение приложения</h3>
+        <label class="check-row"><input type="checkbox" id="autoTranslate" checked><span>Переводить автоматически после паузы при вводе</span></label>
+        <div><label class="field-label" for="debounceDelay">Задержка автоперевода</label><select class="select" id="debounceDelay"><option value="500">0,5 секунды</option><option value="800" selected>0,8 секунды</option><option value="1200">1,2 секунды</option><option value="1800">1,8 секунды</option></select></div>
+        <div class="setting-divider"></div>
+        <label class="check-row"><input type="checkbox" id="saveHistory" checked><span>Сохранять историю переводов на этом устройстве</span></label>
+        <label class="check-row"><input type="checkbox" id="saveCache" checked><span>Кэшировать готовые переводы для ускорения повторных запросов</span></label>
+        <div class="footnote">История и кэш хранятся локально в браузере. Текст отправляется выбранному внешнему сервису. Не переводите через сторонние сервисы пароли и конфиденциальные данные.</div>
+      </section>
+
+      <section class="settings-section">
+        <div class="section-head" style="margin:0"><h3>История переводов</h3><button class="btn small ghost danger" id="clearHistory" type="button">Очистить</button></div>
+        <div class="history-list" id="historyList"><div class="empty-state">История пока пуста.</div></div>
+        <div class="actions"><button class="btn small" id="exportTxt" type="button" disabled>⇩ Скачать последний перевод TXT</button></div>
+      </section>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="copy-fallback" id="copyFallback" aria-hidden="true">
+  <section class="copy-fallback-card" role="dialog" aria-modal="true" aria-labelledby="copyFallbackTitle">
+    <h3 id="copyFallbackTitle">Скопируйте текст</h3>
+    <p>Браузер не разрешил автоматическое копирование. Текст уже выделен: нажмите и удерживайте его, затем выберите «Копировать».</p>
+    <textarea id="manualCopyText" readonly spellcheck="false" aria-label="Текст для копирования"></textarea>
+    <div class="copy-fallback-actions"><button class="btn small" id="selectManualCopy" type="button">Выделить текст</button><button class="btn small ghost" id="closeCopyFallback" type="button">Закрыть</button></div>
+  </section>
+</div>
+<script>
+'use strict';
+const LANGS = [
+ {code:'ru',name:'Русский',flag:'🇷🇺',voice:'ru-RU'}, {code:'en',name:'Английский',flag:'🇬🇧',voice:'en-US'},
+ {code:'zh',name:'Китайский',flag:'🇨🇳',voice:'zh-CN'}, {code:'tr',name:'Турецкий',flag:'🇹🇷',voice:'tr-TR'},
+ {code:'de',name:'Немецкий',flag:'🇩🇪',voice:'de-DE'}, {code:'fr',name:'Французский',flag:'🇫🇷',voice:'fr-FR'},
+ {code:'es',name:'Испанский',flag:'🇪🇸',voice:'es-ES'}, {code:'ja',name:'Японский',flag:'🇯🇵',voice:'ja-JP'},
+ {code:'ko',name:'Корейский',flag:'🇰🇷',voice:'ko-KR'}, {code:'pt',name:'Португальский',flag:'🇵🇹',voice:'pt-PT'},
+ {code:'it',name:'Итальянский',flag:'🇮🇹',voice:'it-IT'}, {code:'ar',name:'Арабский',flag:'🇸🇦',voice:'ar-SA'},
+ {code:'hi',name:'Хинди',flag:'🇮🇳',voice:'hi-IN'}, {code:'uk',name:'Украинский',flag:'🇺🇦',voice:'uk-UA'},
+ {code:'pl',name:'Польский',flag:'🇵🇱',voice:'pl-PL'}, {code:'nl',name:'Нидерландский',flag:'🇳🇱',voice:'nl-NL'},
+ {code:'sv',name:'Шведский',flag:'🇸🇪',voice:'sv-SE'}, {code:'cs',name:'Чешский',flag:'🇨🇿',voice:'cs-CZ'},
+ {code:'ro',name:'Румынский',flag:'🇷🇴',voice:'ro-RO'}, {code:'el',name:'Греческий',flag:'🇬🇷',voice:'el-GR'},
+ {code:'vi',name:'Вьетнамский',flag:'🇻🇳',voice:'vi-VN'}, {code:'id',name:'Индонезийский',flag:'🇮🇩',voice:'id-ID'},
+ {code:'th',name:'Тайский',flag:'🇹🇭',voice:'th-TH'}, {code:'he',name:'Иврит',flag:'🇮🇱',voice:'he-IL'}
+];
+const STORAGE = {history:'multiTranslate.history.v2',cache:'multiTranslate.cache.v2',targets:'multiTranslate.targets.v3',provider:'multiTranslate.provider.v2',source:'multiTranslate.source.v2'};
+const $ = id => document.getElementById(id);
+let selectedTargets = normalizeLanguageList(loadJson(STORAGE.targets, loadJson('multiTranslate.targets.v2', null)));
+let debounceTimer = null, activeController = null, runId = 0, toastTimer = null;
+const memoryCache = new Map();
+let currentResults = [];
+if (loadJson(STORAGE.targets, null) === null) saveJson(STORAGE.targets, selectedTargets);
+
+function loadJson(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v??fallback;}catch{return fallback;}}
+function saveJson(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch(e){showToast('Не удалось сохранить данные: возможно, переполнено хранилище браузера.');}}
+function normalizeLanguageList(value){
+ if(!Array.isArray(value)) return ['ru','en','zh'];
+ const list=[...new Set(value.filter(code=>LANGS.some(lang=>lang.code===code)))];
+ // Earlier builds stored English + Chinese only; Russian was implicit as the default source.
+ if(list.length===2&&list.includes('en')&&list.includes('zh')&&!list.includes('ru')) list.unshift('ru');
+ return list;
+}
+function getLang(code){return LANGS.find(l=>l.code===code)||{code,name:code.toUpperCase(),flag:'🌐',voice:code};}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function showToast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2700);}
+function setStatus(text,busy=false){$('statusText').textContent=text;$('spinner').classList.toggle('show',busy);}
+function renderSourceOptions(){const s=$('sourceLang');s.innerHTML='<option value="auto">✨ Автоопределение</option>'+LANGS.map(l=>`<option value="${l.code}">${l.flag} ${l.name}</option>`).join('');const saved=loadString(STORAGE.source,'auto');s.value=(saved==='auto'||LANGS.some(l=>l.code===saved))?saved:'auto';}
+function loadString(key,fallback){try{return localStorage.getItem(key)||fallback;}catch{return fallback;}}
+function renderTargets(){const root=$('targetLanguages');root.innerHTML='';LANGS.forEach(lang=>{const b=document.createElement('button');b.type='button';b.className='lang-chip'+(selectedTargets.includes(lang.code)?' active':'');b.textContent=`${lang.flag} ${lang.name}`;b.setAttribute('aria-pressed',String(selectedTargets.includes(lang.code)));b.addEventListener('click',()=>{selectedTargets=selectedTargets.includes(lang.code)?selectedTargets.filter(c=>c!==lang.code):[...selectedTargets,lang.code];saveJson(STORAGE.targets,selectedTargets);renderTargets();$('targetCount').textContent=`Выбрано: ${selectedTargets.length}`;scheduleTranslate();});root.appendChild(b);});$('targetCount').textContent=`Выбрано: ${selectedTargets.length}`;}
+function scoreWords(text,dict){const words=text.toLowerCase().match(/[a-zà-ÿ]+/g)||[];let score=0;for(const w of words)if(dict.includes(w))score++;return score;}
+function detectLanguage(text){const t=text.trim();if(!t)return 'ru';if(/[\u3040-\u309f\u30a0-\u30ff]/u.test(t))return 'ja';if(/[\uac00-\ud7af]/u.test(t))return 'ko';if(/[\u0600-\u06ff]/u.test(t))return 'ar';if(/[\u0900-\u097f]/u.test(t))return 'hi';if(/[\u4e00-\u9fff]/u.test(t))return 'zh';if(/[\u0400-\u04ff]/u.test(t)){if(/[іїєґ]/iu.test(t))return 'uk';return 'ru';}
+ const lower=t.toLowerCase();if(/[ñ¿¡]/.test(lower))return 'es';if(/[ãõ]/.test(lower))return 'pt';if(/[àâçéèêëîïôûùüÿœ]/.test(lower))return 'fr';if(/[äöüß]/.test(lower))return 'de';if(/[ąćęłńóśźż]/.test(lower))return 'pl';if(/[ìíîòóù]/.test(lower))return 'it';
+ const dictionaries={es:'hola gracias buenos días cómo que por para una el la los las estoy eres'.split(' '),fr:'bonjour merci salut comment avec pour une est les des je vous nous'.split(' '),de:'hallo danke guten tag wie und der die das ist ich nicht'.split(' '),it:'ciao grazie buongiorno come per una il lo che sono'.split(' '),pt:'olá obrigado obrigada como para uma não que você está'.split(' '),nl:'hallo bedankt als voor een het de en niet'.split(' '),sv:'hej tack och jag du inte det är för'.split(' '),tr:'merhaba teşekkürler nasılsın için bir ve değil'.split(' '),pl:'cześć dziękuję dzień dobry jak się nie jest'.split(' ')};let best='en',bestScore=0;for(const [code,dict] of Object.entries(dictionaries)){const n=scoreWords(lower,dict);if(n>bestScore){best=code;bestScore=n;}}return best;}
+function updateDetected(){const text=$('inputText').value;const mode=$('sourceLang').value;const code=mode==='auto'?detectLanguage(text):mode;const l=getLang(code);$('detectedBadge').textContent=text.trim()?(mode==='auto'?`✨ Автоопределение: ${l.flag} ${l.name} · приблизительно`:`✨ Исходный язык: ${l.flag} ${l.name} · вручную`):`✨ Язык: ${mode==='auto'?'определяется автоматически':l.name}`;}
+function getOrderedTargetLanguages(sourceCode){return selectedTargets.filter(code=>code!==sourceCode); }
+function splitText(text,limit){const chunks=[];let rest=text.trim();while(rest.length>limit){let cut=-1;const min=Math.floor(limit*.55);const separators=['\n\n','\n','. ','! ','? ','。','！','？','; ',': ',' '];for(const sep of separators){const pos=rest.lastIndexOf(sep,limit);if(pos>=min){cut=pos+(sep==='\n\n'?2:sep.length);break;}}if(cut<min)cut=limit;if(cut>0&&/[\uD800-\uDBFF]/.test(rest[cut-1]))cut--;chunks.push(rest.slice(0,cut).trim());rest=rest.slice(cut).trim();}if(rest)chunks.push(rest);return chunks;}
+function getChunkLimit(provider){const compact=$('chunkMode').value==='compact';if(provider==='mymemory')return 450;if(provider==='yandex')return compact?3000:1800;return compact?4200:3000;}
+function splitUtf8Chunks(text,maxBytes=450){
+ const chunks=[];let start=0;
+ while(start<text.length){
+  let end=start,bytes=0;
+  while(end<text.length){
+   const cp=text.codePointAt(end),char=String.fromCodePoint(cp),size=new TextEncoder().encode(char).length;
+   if(bytes+size>maxBytes)break;
+   bytes+=size;end+=char.length;
+  }
+  if(end===start){const cp=text.codePointAt(end);end+=String.fromCodePoint(cp).length;}
+  if(end<text.length){
+   const segment=text.slice(start,end);let best=-1;
+   for(const mark of ['\n\n','\n','. ','! ','? ','; ',': ',' ']){const at=segment.lastIndexOf(mark);if(at>segment.length*.55){best=at+(mark==='\n\n'?2:mark.length);break;}}
+   if(best>0)end=start+best;
+  }
+  const chunk=text.slice(start,end).trim();if(chunk)chunks.push(chunk);
+  start=end;while(start<text.length&&/\s/u.test(text[start]))start++;
+ }
+ return chunks;
+}
+function splitForProvider(text,provider,limit){return provider==='mymemory'?splitUtf8Chunks(text,450):splitText(text,limit);}
+
+function cacheKey(provider,source,target,text){return `${provider}|${source}|${target}|${text}`;}
+function getCached(key){if(!$('saveCache').checked)return null;if(memoryCache.has(key))return memoryCache.get(key);const saved=loadJson(STORAGE.cache,{});const item=saved[key];if(item&&Date.now()-item.time<7*24*60*60*1000){const payload=typeof item.value==='string'?{text:item.value,provider:key.split('|',1)[0]}:item.value;memoryCache.set(key,payload);return payload;}return null;}
+function putCached(key,payload,persist){if(!$('saveCache').checked)return;memoryCache.set(key,payload);if(memoryCache.size>250)memoryCache.delete(memoryCache.keys().next().value);if(!persist)return;const saved=loadJson(STORAGE.cache,{});saved[key]={value:payload,time:Date.now()};const entries=Object.entries(saved).sort((a,b)=>(b[1]?.time||0)-(a[1]?.time||0)).slice(0,20);const compact=Object.fromEntries(entries);saveJson(STORAGE.cache,compact);}
+function waitOrAbort(ms,signal){return new Promise((resolve,reject)=>{const done=()=>{clearTimeout(timer);signal.removeEventListener('abort',aborted);resolve();};const aborted=()=>{clearTimeout(timer);signal.removeEventListener('abort',aborted);reject(new DOMException('Отменено','AbortError'));};const timer=setTimeout(done,ms);if(signal.aborted)aborted();else signal.addEventListener('abort',aborted,{once:true});});}
+function myMemoryCode(code){return ({zh:'zh-CN',pt:'pt-PT'}[code]||code);}
+async function fetchTimed(url,options,signal,timeout=18000){const c=new AbortController();const timer=setTimeout(()=>c.abort(new Error('Превышено время ожидания')),timeout);const abort=()=>c.abort(signal.reason||new DOMException('Отменено','AbortError'));if(signal){if(signal.aborted)abort();else signal.addEventListener('abort',abort,{once:true});}try{return await fetch(url,{...options,signal:c.signal});}finally{clearTimeout(timer);if(signal)signal.removeEventListener('abort',abort);}}
+async function readJsonResponse(resp,service){if(!resp.ok){let detail='';try{detail=(await resp.text()).slice(0,250);}catch{}throw new Error(`${service}: HTTP ${resp.status}${detail?` — ${detail}`:''}`);}try{return await resp.json();}catch{throw new Error(`${service}: сервер вернул некорректный ответ.`);}}
+function decodeEntities(value){const t=document.createElement('textarea');t.innerHTML=value;return t.value;}
+async function googleTranslate(text,source,target,signal){
+ const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl='+encodeURIComponent(source||'auto')+'&tl='+encodeURIComponent(target)+'&dt=t&q='+encodeURIComponent(text);
+ const resp=await fetchTimed(url,{method:'GET',headers:{'Accept':'application/json'}},signal,20000);
+ const data=await readJsonResponse(resp,'Google');
+ if(!Array.isArray(data)||!Array.isArray(data[0]))throw new Error('Google: неизвестный формат ответа.');
+ const translated=data[0].map(part=>Array.isArray(part)?part[0]||'':'').join('');
+ if(!translated)throw new Error('Google вернул пустой перевод.');
+ return translated;
+}
+async function myMemoryTranslate(text,source,target,signal){const pair=myMemoryCode(source||'en')+'|'+myMemoryCode(target);const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+encodeURIComponent(pair)+'&mt=1';const resp=await fetchTimed(url,{method:'GET'},signal,20000);const data=await readJsonResponse(resp,'MyMemory');if(data.responseStatus&&Number(data.responseStatus)>=400)throw new Error('MyMemory: '+(data.responseDetails||'ошибка сервиса'));const result=data?.responseData?.translatedText;if(!result)throw new Error('MyMemory вернул пустой перевод.');return decodeEntities(result);}
+async function yandexTranslate(text,source,target,signal){
+ // Yandex Cloud's official API requires an API key or IAM token. To honor the
+ // no-key workflow, use the public Mozhi gateway's Yandex web engine instead.
+ // This is unofficial and can be rate-limited or become unavailable.
+ const instances=['https://mozhi.adminforge.de','https://mozhi.pussthecat.org'];
+ const codeMap={pt:'pt',he:'iw',nb:'no',fil:'tl'};
+ const from=codeMap[source]||source||'auto';
+ const to=codeMap[target]||target;
+ let lastError=null;
+ for(const base of instances){
+  if(signal.aborted)throw new DOMException('Отменено','AbortError');
+  try{
+   const params=new URLSearchParams({engine:'yandex',from,to,text});
+   const url=base+'/api/translate?'+params.toString();
+   const resp=await fetchTimed(url,{method:'GET',headers:{'Accept':'application/json'}},signal,25000);
+   const data=await readJsonResponse(resp,'Яндекс');
+   const translated=typeof data==='string'?data:(data?.['translated-text']||data?.translatedText||data?.text);
+   if(typeof translated!=='string'||!translated.trim())throw new Error('Яндекс: шлюз вернул пустой или неизвестный ответ.');
+   return translated;
+  }catch(err){
+   if(err.name==='AbortError')throw err;
+   lastError=err;
+  }
+ }
+ throw new Error('Яндекс без ключа сейчас недоступен через публичный шлюз.'+(lastError?' '+lastError.message:''));
+}
+async function callProvider(provider,text,source,target,signal){if(provider==='google')return googleTranslate(text,source,target,signal);if(provider==='mymemory')return myMemoryTranslate(text,source||detectLanguage(text),target,signal);if(provider==='yandex')return yandexTranslate(text,source,target,signal);throw new Error('Неизвестный сервис перевода.');}
+async function translateLongText(text,provider,source,target,signal){const key=cacheKey(provider,source||'auto',target,text);const cached=getCached(key);if(cached)return {text:cached.text,provider:cached.provider||provider,cached:true};const chunks=splitForProvider(text,provider,getChunkLimit(provider));const out=[];for(let i=0;i<chunks.length;i++){if(signal.aborted)throw new DOMException('Отменено','AbortError');const chunkSource=provider==='mymemory'?(source||detectLanguage(chunks[i])):source;let translated;try{translated=await callProvider(provider,chunks[i],chunkSource,target,signal);}catch(err){if(err.name==='AbortError'||!$('fallbackToggle').checked||provider==='mymemory')throw err;translated=await callProvider('mymemory',chunks[i],source||detectLanguage(chunks[i]),target,signal);provider='mymemory';}out.push(translated);if(chunks.length>1)await waitOrAbort(100,signal);}
+ const result=out.join('\n\n');const payload={text:result,provider};putCached(key,payload,text.length<=1200&&result.length<=10000);return {text:result,provider,cached:false};}
+function renderUnifiedLoading(text,sourceCode,targets){
+ const root=$('unifiedContent');const source=getLang(sourceCode);let html=`<div class="unified-row"><div class="unified-row-head"><span class="unified-lang">${source.flag} Исходный текст · ${escapeHtml(source.name)}</span></div><div class="unified-text" id="unified-text-original"></div></div>`;
+ targets.forEach(code=>{const lang=getLang(code);html+=`<div class="unified-row"><div class="unified-row-head"><span class="unified-lang">${lang.flag} ${escapeHtml(lang.name)}</span><span class="hint" id="unified-state-${code}">Переводим…</span></div><div class="unified-text pending" id="unified-text-${code}">Перевод…</div></div>`;});root.innerHTML=html;$('unified-text-original').textContent=text;$('copyAll').disabled=true;
+}
+function updateUnifiedCard(code,data,error){const text=$('unified-text-'+code),state=$('unified-state-'+code);if(!text)return;text.classList.remove('pending','error');if(error){text.textContent=error;text.classList.add('error');if(state)state.textContent='Ошибка';}else{text.textContent=data.text;if(state)state.textContent=data.cached?'Готово · кэш':'Готово';}}
+function renderLoading(text,sourceCode,targets){const root=$('results');root.innerHTML='';renderUnifiedLoading(text,sourceCode,targets);targets.forEach(code=>{const l=getLang(code),card=document.createElement('article');card.className='result-card';card.id='card-'+code;card.innerHTML=`<div class="result-top"><div class="result-lang">${l.flag} ${escapeHtml(l.name)}</div><div class="result-tools"><button class="icon-btn" type="button" data-action="speak" title="Прослушать" aria-label="Прослушать ${escapeHtml(l.name)}">🔊</button><button class="icon-btn" type="button" data-action="copy" title="Копировать" aria-label="Копировать ${escapeHtml(l.name)}">📋</button></div></div><div class="result-text pending">Перевод…</div><div class="result-foot"><span class="provider-label">В очереди</span><span class="state-label">Ожидание</span></div>`;card.querySelector('[data-action="copy"]').addEventListener('click',()=>copyText(card.querySelector('.result-text').textContent));card.querySelector('[data-action="speak"]').addEventListener('click',()=>speakText(card.querySelector('.result-text').textContent,code));root.appendChild(card);});}
+function updateCard(code,data,error){updateUnifiedCard(code,data,error);const card=$('card-'+code);if(!card)return;const text=card.querySelector('.result-text'),prov=card.querySelector('.provider-label'),state=card.querySelector('.state-label');text.classList.remove('pending','result-error');if(error){text.textContent=error;text.classList.add('result-error');prov.textContent='Ошибка';state.textContent='Не выполнено';}else{text.textContent=data.text;prov.textContent=(data.provider==='google'?'Google':data.provider==='yandex'?'Яндекс':'MyMemory')+(data.cached?' · кэш':'');state.textContent=data.provider==='mymemory'?'Готово':'Готово';}}
+function setProgress(done,total){const p=$('progress');p.classList.toggle('show',total>0);$('progressBar').style.width=(total?Math.round(done/total*100):0)+'%';}
+async function mapLimit(items,limit,worker){let next=0;const runners=Array.from({length:Math.min(limit,items.length)},async()=>{while(next<items.length){const index=next++;await worker(items[index],index);}});await Promise.all(runners);}
+function addHistory(item){if(!$('saveHistory').checked)return;const history=loadJson(STORAGE.history,[]);history.unshift(item);saveJson(STORAGE.history,history.slice(0,25));renderHistory();}
+function renderHistory(){const root=$('historyList'),history=loadJson(STORAGE.history,[]);root.innerHTML='';if(!history.length){root.innerHTML='<div class="empty-state">История пока пуста.</div>';return;}history.slice(0,25).forEach(item=>{const b=document.createElement('button');b.type='button';b.className='history-item';const d=new Date(item.time);b.innerHTML=`<div class="history-text">${escapeHtml(item.text)}</div><div class="history-meta"><span>${escapeHtml((item.targets||[]).map(c=>getLang(c).code.toUpperCase()).join(', '))}</span><span>${d.toLocaleDateString('ru-RU')} ${d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</span></div>`;b.addEventListener('click',()=>{closeSettings(); $('inputText').value=item.text;$('charCount').textContent=`${item.text.length.toLocaleString('ru-RU')} / 50 000`;$('sourceLang').value=item.source||'auto';selectedTargets=normalizeLanguageList(item.targets||['ru','en','zh']);saveJson(STORAGE.targets,selectedTargets);renderTargets();updateDetected();scheduleTranslate(true);window.scrollTo({top:0,behavior:'smooth'});});root.appendChild(b);});}
+function renderFinalSummary(results){const ok=results.filter(r=>r&&!r.error).length;$('resultSummary').textContent=`Успешно: ${ok} из ${results.length}`;$('copyAll').disabled=ok===0;$('exportTxt').disabled=ok===0;}
+async function translateNow(){clearTimeout(debounceTimer);const text=$('inputText').value.trim();if(activeController){activeController.abort();activeController=null;}const id=++runId;if(!text){$('results').innerHTML='<div class="empty-state" style="grid-column:1/-1">Переводы появятся здесь.</div>'; $('unifiedContent').innerHTML='<div class="empty-state">Переводы появятся здесь.</div>'; currentResults=[];$('resultSummary').textContent='';$('copyAll').disabled=true;$('exportTxt').disabled=true;setStatus('Ожидание');setProgress(0,0);return;}
+ const sourceMode=$('sourceLang').value;const detected=detectLanguage(text);const effectiveSource=sourceMode==='auto'?detected:sourceMode;const targets=getOrderedTargetLanguages(effectiveSource);if(!targets.length){setStatus('Выберите язык перевода');setProgress(0,0);showToast('Выберите хотя бы один язык перевода, отличный от исходного.');return;}if(targets.length>24){setStatus('Слишком много языков');setProgress(0,0);showToast('Выбрано слишком много языков.');return;}
+ const provider=$('provider').value;const source=sourceMode==='auto'?(provider==='google'?'auto':detected):sourceMode;
+ const controller=new AbortController();activeController=controller;const signal=controller.signal;currentResults=targets.map(code=>({code,error:null,text:''}));renderLoading(text,effectiveSource,targets);$('resultSummary').textContent=`Перевод на ${targets.length} языков`;setStatus('Перевод…',true);setProgress(0,targets.length);let completed=0;
+ try{await mapLimit(targets,3,async(code)=>{if(signal.aborted||id!==runId)return;try{const result=await translateLongText(text,provider,source,code,signal);if(signal.aborted||id!==runId)return;const item={code,text:result.text,provider:result.provider,cached:result.cached};currentResults[targets.indexOf(code)]=item;updateCard(code,item,null);}catch(err){if(err.name==='AbortError')return;const item={code,error:err.message||'Ошибка перевода'};currentResults[targets.indexOf(code)]=item;updateCard(code,null,item.error);}finally{completed++;if(id===runId){setProgress(completed,targets.length);setStatus(`Готово: ${completed}/${targets.length}`,completed<targets.length);}}});
+ if(id!==runId||signal.aborted)return;renderFinalSummary(currentResults);const good=currentResults.filter(r=>r&&!r.error);if(good.length){addHistory({text,source:sourceMode,targets:[...selectedTargets],time:Date.now(),provider});setStatus(`Готово · ${good.length}/${targets.length}`);}else{setStatus('Не удалось выполнить перевод');} }catch(err){if(err.name!=='AbortError'&&id===runId){setStatus('Ошибка');showToast(err.message||'Не удалось выполнить перевод.');}}finally{if(id===runId){$('spinner').classList.remove('show');if(activeController===controller)activeController=null;}}
+}
+function scheduleTranslate(force=false){clearTimeout(debounceTimer);if(activeController){activeController.abort();activeController=null;runId++;setStatus('Предыдущий перевод отменён');setProgress(0,0);}if(!$('autoTranslate').checked&&!force)return;const delay=force?80:Number($('debounceDelay').value)||800;debounceTimer=setTimeout(()=>translateNow(),delay);}
+function legacyCopyText(text){
+ const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.setAttribute('aria-hidden','true');
+ ta.style.position='fixed';ta.style.top='0';ta.style.left='0';ta.style.width='2px';ta.style.height='2px';ta.style.padding='0';ta.style.border='0';ta.style.opacity='0.01';ta.style.fontSize='16px';ta.style.zIndex='-1';
+ document.body.appendChild(ta);let copied=false;
+ try{ta.focus({preventScroll:true});ta.select();ta.setSelectionRange(0,ta.value.length);copied=!!document.execCommand('copy');}catch{}
+ ta.remove();return copied;
+}
+function showCopyFallback(text){
+ const overlay=$('copyFallback'),area=$('manualCopyText');area.value=text;overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');
+ requestAnimationFrame(()=>{area.focus({preventScroll:true});area.select();area.setSelectionRange(0,area.value.length);});
+}
+function closeCopyFallback(){const overlay=$('copyFallback');overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');}
+async function copyText(text){
+ if(!text||text==='Перевод…')return;
+ // execCommand is deprecated but remains the most compatible synchronous fallback in mobile browsers.
+ if(legacyCopyText(text)){showToast('Скопировано.');return;}
+ try{if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function'){await navigator.clipboard.writeText(text);showToast('Скопировано.');return;}}catch{}
+ showCopyFallback(text);
+}
+$('selectManualCopy').addEventListener('click',()=>{$('manualCopyText').focus();$('manualCopyText').select();$('manualCopyText').setSelectionRange(0,$('manualCopyText').value.length);});
+$('closeCopyFallback').addEventListener('click',closeCopyFallback);
+$('copyFallback').addEventListener('click',event=>{if(event.target===$('copyFallback'))closeCopyFallback();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('copyFallback').classList.contains('open'))closeCopyFallback();});
+function getSuccessfulResults(){return currentResults.filter(r=>r&&!r.error&&r.text);}
+$('copyAll').addEventListener('click',()=>{const original=$('inputText').value.trim();const lines=[];if(original)lines.push(original);getSuccessfulResults().forEach(r=>lines.push(r.text));copyText(lines.join('\n\n'));});
+$('exportTxt').addEventListener('click',()=>{const lines=getSuccessfulResults().map(r=>`=== ${getLang(r.code).name} ===\n${r.text}`);if(!lines.length)return;const blob=new Blob([lines.join('\n\n')],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='translations.txt';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);});
+function speakText(text,code){if(!('speechSynthesis'in window)){showToast('Озвучивание не поддерживается этим браузером.');return;}if(!text||text==='Перевод…'){showToast('Сначала дождитесь перевода.');return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=getLang(code).voice||code;const voices=speechSynthesis.getVoices();const voice=voices.find(v=>v.lang.toLowerCase()===u.lang.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(code.toLowerCase()));if(voice)u.voice=voice;u.onerror=()=>showToast('Не удалось воспроизвести речь.');speechSynthesis.speak(u);}
+$('speakSource').addEventListener('click',()=>{const text=$('inputText').value.trim();if(!text){showToast('Сначала введите текст.');return;}const code=$('sourceLang').value==='auto'?detectLanguage(text):$('sourceLang').value;speakText(text,code);});
+$('clearInput').addEventListener('click',()=>{$('inputText').value='';$('charCount').textContent='0 / 50 000';updateDetected();scheduleTranslate(true);$('inputText').focus();});
+$('inputText').addEventListener('input',()=>{$('charCount').textContent=`${$('inputText').value.length.toLocaleString('ru-RU')} / 50 000`;updateDetected();scheduleTranslate();});
+$('sourceLang').addEventListener('change',()=>{try{localStorage.setItem(STORAGE.source,$('sourceLang').value);}catch{}updateDetected();scheduleTranslate(true);});
+$('provider').addEventListener('change',()=>{
+ try{localStorage.setItem(STORAGE.provider,$('provider').value);}catch{}
+ const p=$('provider').value;
+ const notes={
+  google:'<strong>Google Translate:</strong> перевод без ключа через публичный веб-интерфейс. Может ограничивать частые запросы.',
+  yandex:'<strong>Яндекс:</strong> без ключа через публичный шлюз Mozhi, который обращается к веб-движку Яндекса. Это не официальный API; возможны временные ограничения или блокировки. При сбое приложение попробует MyMemory.',
+  mymemory:'<strong>MyMemory:</strong> публичный бесплатный сервис без ключа. Для анонимного доступа действует лимит около 5 000 символов в сутки; запросы делятся на фрагменты до 450 байт.'
+ };
+ $('providerNote').innerHTML=notes[p]||notes.google;
+ scheduleTranslate(true);
+});
+$('selectPopular').addEventListener('click',()=>{selectedTargets=['ru','en','zh','de','fr','es'];saveJson(STORAGE.targets,selectedTargets);renderTargets();scheduleTranslate(true);});
+$('selectAll').addEventListener('click',()=>{selectedTargets=LANGS.map(l=>l.code);saveJson(STORAGE.targets,selectedTargets);renderTargets();scheduleTranslate(true);});
+$('clearTargets').addEventListener('click',()=>{selectedTargets=[];saveJson(STORAGE.targets,selectedTargets);renderTargets();scheduleTranslate();});
+$('clearHistory').addEventListener('click',()=>{if(!confirm('Удалить всю историю переводов на этом устройстве?'))return;saveJson(STORAGE.history,[]);renderHistory();showToast('История очищена.');});
+$('autoTranslate').addEventListener('change',()=>{if($('autoTranslate').checked)scheduleTranslate(true);else{clearTimeout(debounceTimer);if(activeController)activeController.abort();setStatus('Автоперевод выключен');}});
+$('debounceDelay').addEventListener('change',()=>scheduleTranslate());
+$('saveHistory').addEventListener('change',()=>{if(!$('saveHistory').checked)showToast('Новые переводы не будут добавляться в историю.');});
+$('saveCache').addEventListener('change',()=>{if(!$('saveCache').checked){memoryCache.clear();try{localStorage.removeItem(STORAGE.cache);}catch{}}});
+$('chunkMode').addEventListener('change',()=>showToast('Размер фрагментов изменён для следующих переводов.'));
+
+function openSettings(){const overlay=$('settingsOverlay');overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');document.body.classList.add('modal-open');$('closeSettings').focus();}
+function closeSettings(){const overlay=$('settingsOverlay');overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');document.body.classList.remove('modal-open');$('openSettings').focus();}
+$('openSettings').addEventListener('click',openSettings);$('closeSettings').addEventListener('click',closeSettings);
+$('settingsOverlay').addEventListener('click',event=>{if(event.target===$('settingsOverlay'))closeSettings();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('settingsOverlay').classList.contains('open'))closeSettings();});
+// Initialize UI and restore non-secret preferences.
+renderSourceOptions();renderTargets();renderHistory();updateDetected();
+try{$('provider').value=localStorage.getItem(STORAGE.provider)||'google';}catch{}
+if(!['google','yandex','mymemory'].includes($('provider').value))$('provider').value='google';
+$('provider').dispatchEvent(new Event('change'));
+if(!('speechSynthesis'in window))$('speakSource').disabled=true;
+</script>
+</body>
+</html>
